@@ -1,0 +1,34 @@
+# Dieser Workflow erstellt ein Mit Maven paketieren und anschließend bei der Erstellung eines Releases auf GitHub Packages veröffentlichen
+# Weitere Informationen finden Sie unter: https://github.com/actions/setup-java/blob/main/docs/advanced-usage.md#apache-maven-with-a-settings-path
+
+Name: Maven-Paket
+
+Datum:
+Release:
+Typen: [erstellt]
+
+Jobs:
+Build:
+
+Läuft auf: ubuntu-latest
+Berechtigungen:
+Inhalte: Lesen
+Pakete: Schreiben
+
+Schritte:
+- verwendet: actions/checkout@v4
+- Name: JDK 11 einrichten
+verwendet: actions/setup-java@v4
+mit:
+Java-Version: '11'
+Distribution: 'temurin'
+Server-ID: github # Wert des Felds distributionManagement/repository/id in der pom.xml
+Einstellungspfad: ${{ github.workspace }} # Speicherort der settings.xml-Datei
+
+- Name: Erstellen mit Maven
+Ausführen: mvn -B package --file pom.xml
+
+- Name: Auf GitHub Packages veröffentlichen (Apache Maven)
+Ausführen: mvn deploy -s $GITHUB_WORKSPACE/settings.xml
+Umgebungsvariable:
+GITHUB_TOKEN: ${{ github.token }}
